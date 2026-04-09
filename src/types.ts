@@ -6,7 +6,7 @@ export interface Puzzle {
   paintingUrl: string;
   description: string;
   story: string;
-  type: 'JIGSAW' | 'COLOR_MATCH' | 'HIDDEN_OBJECT';
+  type: 'JIGSAW' | 'COLOR_MATCH' | 'HIDDEN_OBJECT' | 'CLOCK_DEFORM' | 'NARRATIVE_ORDER' | 'LIGHT_SEQUENCE' | 'DOT_DENSITY' | 'BRUSH_TRACE' | 'GEOMETRY_LAYER';
 }
 
 export interface Book {

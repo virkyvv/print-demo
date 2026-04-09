@@ -9,6 +9,12 @@ import { BookOpen, ChevronLeft, ChevronRight, X, Info, Play, RotateCcw } from 'l
 import { Screen, GameState, Book, Puzzle } from './types';
 import { BOOKS } from './constants';
 import { ASSETS } from './assets';
+import ClockDeformPuzzle from './components/puzzles/ClockDeformPuzzle';
+import NarrativeOrderPuzzle from './components/puzzles/NarrativeOrderPuzzle';
+import LightSequencePuzzle from './components/puzzles/LightSequencePuzzle';
+import DotDensityPuzzle from './components/puzzles/DotDensityPuzzle';
+import BrushTracePuzzle from './components/puzzles/BrushTracePuzzle';
+import GeometryLayerPuzzle from './components/puzzles/GeometryLayerPuzzle';
 
 export default function App() {
   const [state, setState] = useState<GameState>({
@@ -137,8 +143,6 @@ function ExhibitionHall({ onSelectBook }: { onSelectBook: (id: string) => void }
     >
       {/* Overlay for depth */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60 pointer-events-none" />
-      
-      <h2 className="text-3xl font-display mb-12 border-b-2 border-[#d4af37]/40 pb-2 text-[#d4af37] z-10 drop-shadow-lg">展厅：书之长廊</h2>
       
       <div className="relative flex items-center justify-center w-full max-w-4xl h-[500px] z-10">
         <button 
@@ -330,6 +334,11 @@ function BookDetail({ book, onBack, onSelectPuzzle }: { book: Book, onBack: () =
 function PuzzleInterface({ puzzle, onBack, onComplete }: { puzzle: Puzzle, onBack: () => void, onComplete: () => void }) {
   const [progress, setProgress] = useState(0);
 
+  // 处理BrushTracePuzzle的进度变化
+  const handleProgressChange = (newProgress: number) => {
+    setProgress(newProgress);
+  };
+
   // Simple puzzle logic simulation
   const handleAction = () => {
     if (progress < 100) {
@@ -352,25 +361,36 @@ function PuzzleInterface({ puzzle, onBack, onComplete }: { puzzle: Puzzle, onBac
       {/* Left: The Painting (Dark Gallery Feel) */}
       <div className="w-3/5 h-full bg-neutral-900 flex items-center justify-center p-8 relative">
         <div className="relative group">
-          <motion.div 
-            animate={{ filter: `grayscale(${100 - progress}%) brightness(${0.5 + progress/200})` }}
-            className="relative shadow-2xl border-[12px] border-neutral-800"
-          >
-            <img 
-              src={puzzle.paintingUrl} 
-              className="max-h-[480px] object-contain" 
-              alt={puzzle.name}
+          <div className="relative shadow-2xl border-[12px] border-neutral-800 overflow-hidden">
+            {/* 灰度层（底部） */}
+            <img
+              src={puzzle.paintingUrl}
+              className="max-h-[480px] object-contain grayscale opacity-100"
+              alt={puzzle.name + '-gray'}
+              referrerPolicy="no-referrer"
+            />
+            {/* 彩色层（顶部，使用clip-path实现渐变展开） */}
+            <motion.img
+              src={puzzle.paintingUrl}
+              initial={{ clipPath: 'inset(100% 0 0 0)' }}
+              animate={{
+                clipPath: `inset(${100 - progress}% 0 0 0)`,
+                filter: `brightness(${0.5 + progress/200})`
+              }}
+              transition={{ duration: 0.3 }}
+              className="max-h-[480px] object-contain absolute top-0 left-0"
+              alt={puzzle.name + '-color'}
               referrerPolicy="no-referrer"
             />
             {puzzle.type === 'HIDDEN_OBJECT' && progress < 100 && (
-              <motion.div 
+              <motion.div
                 animate={{ opacity: [0.1, 0.3, 0.1] }}
                 transition={{ repeat: Infinity, duration: 3 }}
                 className="absolute top-1/4 left-1/3 w-16 h-16 border border-white/20 rounded-full cursor-pointer hover:border-white/50"
                 onClick={handleAction}
               />
             )}
-          </motion.div>
+          </div>
           <div className="absolute -inset-2 border border-white/5 pointer-events-none" />
         </div>
       </div>
@@ -425,6 +445,34 @@ function PuzzleInterface({ puzzle, onBack, onComplete }: { puzzle: Puzzle, onBac
                 "真相往往隐藏在最显眼的地方。<br/>仔细观察画作中的每一个细节。"
               </p>
             </div>
+          )}
+
+          {puzzle.type === 'BRUSH_TRACE' && (
+            <BrushTracePuzzle
+              onComplete={onComplete}
+              onProgressChange={handleProgressChange}
+              paintingUrl={puzzle.paintingUrl}
+            />
+          )}
+
+          {puzzle.type === 'GEOMETRY_LAYER' && (
+            <GeometryLayerPuzzle onComplete={onComplete} />
+          )}
+
+          {puzzle.type === 'CLOCK_DEFORM' && (
+            <ClockDeformPuzzle onComplete={onComplete} />
+          )}
+
+          {puzzle.type === 'NARRATIVE_ORDER' && (
+            <NarrativeOrderPuzzle onComplete={onComplete} />
+          )}
+
+          {puzzle.type === 'LIGHT_SEQUENCE' && (
+            <LightSequencePuzzle onComplete={onComplete} />
+          )}
+
+          {puzzle.type === 'DOT_DENSITY' && (
+            <DotDensityPuzzle onComplete={onComplete} />
           )}
         </div>
 
